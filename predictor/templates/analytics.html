@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block title %}Analytics - SmartPrep AI{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h2>Performance <span class="text-gradient">Analytics</span></h2>
+    <p style="color: var(--text-secondary);">Track your readiness and accuracy over time.</p>
+</div>
+
+<div class="dashboard-grid">
+    <div class="glass-card" style="grid-column: span 2;">
+        <h3>Aptitude Trend</h3>
+        <canvas id="aptitudeChart" height="100"></canvas>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <div class="glass-card">
+        <h3>Technical Trend</h3>
+        <canvas id="techChart"></canvas>
+    </div>
+    <div class="glass-card">
+        <h3>Accuracy Trend</h3>
+        <canvas id="accChart"></canvas>
+    </div>
+</div>
+
+<div style="margin-top: 3rem; margin-bottom: 2rem;">
+    <h2>Global ML <span class="text-gradient">Insights</span></h2>
+    <p style="color: var(--text-secondary);">Patterns discovered by the AI across 45,000 students.</p>
+</div>
+
+<div class="glass-card" style="margin-bottom: 2rem; border-left: 4px solid #10B981; padding: 1.5rem;">
+    <h3 style="color: #10B981; margin-bottom: 0.5rem;">💡 Did you know?</h3>
+    <p><strong>The Project Rescue Rule:</strong> Students with a low CGPA (6-7) and less than 2 projects have a <strong>0%</strong> placement rate. However, if a low-CGPA student builds more than 2 projects, their placement rate jumps to <strong>24.39%</strong>! Projects can rescue low grades.</p>
+</div>
+
+<div class="dashboard-grid">
+    <div class="glass-card">
+        <h3>The Certification Gatekeeper</h3>
+        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem;">Placement rate vs Number of Certifications</p>
+        <canvas id="certChart"></canvas>
+    </div>
+    <div class="glass-card">
+        <h3>Branch Competitiveness</h3>
+        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem;">Placement rate by Engineering Branch</p>
+        <canvas id="branchChart"></canvas>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const dates = JSON.parse('{{ dates|safe }}');
+    const aptitudeData = JSON.parse('{{ aptitude_trends|safe }}');
+    const techData = JSON.parse('{{ tech_trends|safe }}');
+    const accData = JSON.parse('{{ accuracy_trends|safe }}');
+    
+    // Common Chart.js Options for Light Theme
+    Chart.defaults.color = '#6c757d';
+    Chart.defaults.borderColor = '#dee2e6';
+
+    const aptCtx = document.getElementById('aptitudeChart').getContext('2d');
+    new Chart(aptCtx, {
+        type: 'line',
+        data: {
+            labels: dates,
+            datasets: [{
+                label: 'Aptitude Avg Score',
+                data: aptitudeData,
+                borderColor: '#0d6efd',
+                backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                fill: true,
+                tension: 0.4
+            }]
+        }
+    });
+
+    const techCtx = document.getElementById('techChart').getContext('2d');
+    new Chart(techCtx, {
+        type: 'line',
+        data: {
+            labels: dates,
+            datasets: [{
+                label: 'Technical Avg Score',
+                data: techData,
+                borderColor: '#10B981',
+                backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                fill: true,
+                tension: 0.4
+            }]
+        }
+    });
+
+    const accCtx = document.getElementById('accChart').getContext('2d');
+    new Chart(accCtx, {
+        type: 'bar',
+        data: {
+            labels: dates,
+            datasets: [{
+                label: 'Overall Accuracy %',
+                data: accData,
+                backgroundColor: '#818CF8'
+            }]
+        }
+    });
+
+    // New Global ML Insight Charts
+    const certData = JSON.parse('{{ cert_rates|safe }}');
+    const branchData = JSON.parse('{{ branch_rates|safe }}');
+    const branches = JSON.parse('{{ branches|safe }}');
+
+    const certCtx = document.getElementById('certChart').getContext('2d');
+    new Chart(certCtx, {
+        type: 'line',
+        data: {
+            labels: ['0', '1', '2', '3'],
+            datasets: [{
+                label: 'Placement Rate (%)',
+                data: certData,
+                borderColor: '#EC4899',
+                backgroundColor: 'rgba(236, 72, 153, 0.1)',
+                fill: true,
+                tension: 0.3,
+                pointRadius: 6,
+                pointBackgroundColor: '#EC4899'
+            }]
+        },
+        options: {
+            scales: {
+                y: { beginAtZero: true, max: 100 }
+            }
+        }
+    });
+
+    const branchCtx = document.getElementById('branchChart').getContext('2d');
+    new Chart(branchCtx, {
+        type: 'bar',
+        data: {
+            labels: branches,
+            datasets: [{
+                label: 'Placement Rate (%)',
+                data: branchData,
+                backgroundColor: [
+                    '#38BDF8', '#818CF8', '#A78BFA', '#F472B6', '#FB923C'
+                ],
+                borderRadius: 4
+            }]
+        },
+        options: {
+            scales: {
+                y: { beginAtZero: true, max: 100 }
+            },
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+</script>
+{% endblock %}

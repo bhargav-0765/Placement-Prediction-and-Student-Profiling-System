@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Recommendations - SmartPrep AI{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h2>Personalized <span class="text-gradient">Recommendations</span></h2>
+    <p style="color: var(--text-secondary);">Targeted study plans based on your weakest assessment areas (< 60%).</p>
+</div>
+
+{% if recs %}
+<div class="dashboard-grid">
+    {% for rec in recs %}
+    <div class="glass-card">
+        <h3 style="color: var(--warning);">{{ rec.topic }}</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">Recommended Topics to Study:</p>
+        <ul class="area-list">
+            {% for point in rec.points %}
+            <li>• {{ point }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="glass-card" style="text-align: center; padding: 3rem;">
+    <h3 style="color: var(--success);">You are doing great!</h3>
+    <p style="color: var(--text-secondary);">Take an assessment to generate new recommendations. If your scores are consistently >60%, no critical recommendations are needed.</p>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - SmartPrep AI{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h2>Welcome back, <span class="text-gradient">{{ user.username }}</span>!</h2>
+    <a href="{% url 'test_center' %}" class="btn btn-primary">Take Assessment</a>
+</div>
+
+<div class="bento-grid">
+    <!-- Hero Banner: Prediction -->
+    <div class="glass-card bento-col-12" style="display: flex; align-items: center; justify-content: space-between; padding: 3rem;">
+        <div>
+            <h3 style="color: var(--text-secondary); margin-bottom: 0.5rem; font-size: 1.2rem;">Placement Prediction</h3>
+            {% if prediction_locked %}
+                <h1 style="font-size: 3rem; margin: 0; color: #FBBF24;">🔒 LOCKED</h1>
+            {% else %}
+                {% if category == 'PLACED' %}
+                    <h1 style="font-size: 3rem; margin: 0; color: #10B981;">STATUS: PLACED</h1>
+                {% else %}
+                    <h1 style="font-size: 3rem; margin: 0; color: #EF4444;">STATUS: NOT PLACED</h1>
+                {% endif %}
+            {% endif %}
+        </div>
+        <div style="max-width: 50%; text-align: right;">
+            <p style="font-size: 1.1rem; color: var(--text-secondary); line-height: 1.6;">{{ insight_text }}</p>
+        </div>
+    </div>
+
+    <!-- Stats Panel -->
+    <div class="glass-card bento-col-4" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+        <h3 style="color: var(--text-secondary); margin-bottom: 1rem;">Tests Attempted</h3>
+        <h1 style="font-size: 4rem; margin: 0; color: var(--accent); line-height: 1;">{{ profile.tests_attempted }}</h1>
+        <div style="margin-top: 1rem;">
+            <span class="badge primary">Total Sessions</span>
+        </div>
+    </div>
+
+    <!-- Peer Group Panel -->
+    <div class="glass-card bento-col-8" style="display: flex; flex-direction: column; justify-content: center; padding: 2.5rem;">
+        <h3 style="color: var(--text-secondary); margin-bottom: 1rem;">Machine Learning Peer Group</h3>
+        {% if not prediction_locked %}
+            <h1 style="font-size: 2.5rem; margin: 0; color: var(--text-primary);">{{ peer_group }}</h1>
+            <p style="color: var(--text-secondary); margin-top: 1rem;">Your profile has been clustered with similar candidates using K-Means.</p>
+        {% else %}
+            <h1 style="font-size: 2.5rem; margin: 0; color: var(--text-secondary); opacity: 0.5;">Unassigned</h1>
+            <p style="color: var(--text-secondary); margin-top: 1rem;">Complete your profile to join a peer group.</p>
+        {% endif %}
+    </div>
+
+    <!-- Strong Areas -->
+    <div class="glass-card bento-col-6">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem;">
+            <span style="font-size: 1.5rem;">🚀</span>
+            <h3 style="margin: 0;">Strong Areas</h3>
+        </div>
+        {% if strong_areas %}
+        <ul class="area-list">
+            {% for area in strong_areas %}
+            <li><span class="icon-success">✓</span> {{ area }}</li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div style="text-align: center; padding: 2rem; background: var(--bg-main); border-radius: var(--radius-sm);">
+            <p style="color: var(--text-secondary); margin: 0;">Complete a test scoring >70% to see strong areas.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Weak Areas -->
+    <div class="glass-card bento-col-6">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 1.5rem;">🎯</span>
+                <h3 style="margin: 0;">Weak Areas</h3>
+            </div>
+            {% if weak_areas %}
+            <a href="{% url 'recommendations' %}" class="badge primary" style="text-decoration: none;">View Study Plan</a>
+            {% endif %}
+        </div>
+        {% if weak_areas %}
+        <ul class="area-list">
+            {% for area in weak_areas %}
+            <li><span class="icon-danger">✗</span> {{ area }}</li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div style="text-align: center; padding: 2rem; background: var(--bg-main); border-radius: var(--radius-sm);">
+            <p style="color: var(--text-secondary); margin: 0;">No weak areas detected yet!</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

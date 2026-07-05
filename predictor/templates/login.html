@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Placement Readiness{% endblock %}
+
+{% block content %}
+<div style="max-width: 400px; margin: 4rem auto;">
+    <div class="glass-card" style="text-align: center;">
+        <h2 style="margin-bottom: 2rem;">Welcome Back</h2>
+        <form method="post" autocomplete="off">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group" style="text-align: left;">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <div style="color: var(--danger); font-size: 0.8rem; margin-top: 0.5rem;">
+                    {{ field.errors.0 }}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Log In</button>
+        </form>
+        <p style="margin-top: 2rem;">Don't have an account? <a href="{% url 'signup' %}" style="color: var(--accent); text-decoration: none;">Sign Up</a></p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.querySelectorAll('input').forEach(input => {
+        if (input.type !== 'hidden') {
+            input.classList.add('form-control');
+            input.setAttribute('autocomplete', input.type === 'password' ? 'new-password' : 'off');
+            input.value = '';
+        }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => {
+            document.querySelectorAll('input').forEach(input => {
+                if (input.type !== 'hidden') {
+                    input.value = '';
+                }
+            });
+        }, 50);
+    });
+</script>
+{% endblock %}
+

@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile - SmartPrep AI{% endblock %}
+
+{% block content %}
+<div class="glass-card" style="max-width: 600px; margin: 0 auto; margin-top: 3rem; text-align: center;">
+    <h2 class="text-gradient" style="font-size: 2.5rem; margin-bottom: 0.5rem;">{{ profile.user.username }}</h2>
+    <p style="color: var(--text-secondary); font-size: 1.1rem; margin-bottom: 2rem;">{{ profile.branch|default:"Branch Not Specified" }}</p>
+    
+    <div style="display: flex; justify-content: space-around; border-top: 1px solid rgba(255,255,255,0.1); border-bottom: 1px solid rgba(255,255,255,0.1); padding: 1.5rem 0; margin-bottom: 2rem;">
+        <div>
+            <h3 style="margin: 0; color: var(--text-secondary); font-size: 1rem;">Tests Attempted</h3>
+            <span style="font-size: 2rem; font-weight: 700; color: var(--text-primary);">{{ profile.tests_attempted }}</span>
+        </div>
+        <div>
+            <h3 style="margin: 0; color: var(--text-secondary); font-size: 1rem;">Overall Accuracy</h3>
+            <span style="font-size: 2rem; font-weight: 700; color: var(--accent);">{{ profile.average_accuracy|floatformat:1 }}%</span>
+        </div>
+    </div>
+    
+    <h3 style="text-align: left; margin-bottom: 1.5rem; color: var(--text-primary);">Edit Profile Data</h3>
+    
+    <form method="POST" action="{% url 'profile' %}">
+        {% csrf_token %}
+        <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+            <div class="form-group" style="text-align: left; flex: 1;">
+                <label for="first_name">First Name</label>
+                <input type="text" id="first_name" name="first_name" class="form-control" value="{{ profile.user.first_name }}">
+            </div>
+            <div class="form-group" style="text-align: left; flex: 1;">
+                <label for="last_name">Last Name</label>
+                <input type="text" id="last_name" name="last_name" class="form-control" value="{{ profile.user.last_name }}">
+            </div>
+        </div>
+        
+        <div class="form-group" style="text-align: left; margin-bottom: 1rem;">
+            <label for="branch">Engineering Branch</label>
+            <select id="branch" name="branch" class="form-control" required>
+                <option value="" {% if not profile.branch %}selected{% endif %}>Select Branch</option>
+                <option value="CSE" {% if profile.branch == 'CSE' %}selected{% endif %}>CSE (Computer Science & Engineering)</option>
+                <option value="IT" {% if profile.branch == 'IT' %}selected{% endif %}>IT (Information Technology)</option>
+                <option value="ECE" {% if profile.branch == 'ECE' %}selected{% endif %}>ECE (Electronics & Communication Engineering)</option>
+                <option value="ME" {% if profile.branch == 'ME' %}selected{% endif %}>ME (Mechanical Engineering)</option>
+                <option value="Civil" {% if profile.branch == 'Civil' %}selected{% endif %}>Civil (Civil Engineering)</option>
+            </select>
+        </div>
+        
+        <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+            <div class="form-group" style="text-align: left; flex: 1;">
+                <label for="cgpa">Current CGPA (0.0 to 10.0)</label>
+                <input type="number" step="0.01" min="0" max="10" id="cgpa" name="cgpa" class="form-control" value="{{ profile.cgpa }}" required>
+            </div>
+            <div class="form-group" style="text-align: left; flex: 1;">
+                <label for="internships">Number of Internships</label>
+                <input type="number" min="0" id="internships" name="internships" class="form-control" value="{{ profile.internships }}" required>
+            </div>
+        </div>
+        
+        <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+            <div class="form-group" style="text-align: left; flex: 1;">
+                <label for="projects">Number of Projects</label>
+                <input type="number" min="0" id="projects" name="projects" class="form-control" value="{{ profile.projects }}" required>
+            </div>
+            <div class="form-group" style="text-align: left; flex: 1;">
+                <label for="certifications">Number of Certifications</label>
+                <input type="number" min="0" id="certifications" name="certifications" class="form-control" value="{{ profile.certifications }}" required>
+            </div>
+        </div>
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Save Changes</button>
+    </form>
+
+</div>
+{% endblock %}

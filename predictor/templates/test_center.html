@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Assessment Center - SmartPrep AI{% endblock %}
+
+{% block content %}
+<div id="test-selection" class="glass-card" style="text-align: center; padding: 3rem;">
+    <h2>Assessment <span class="text-gradient">Center</span></h2>
+    <p style="color: var(--text-secondary); margin-bottom: 2rem;">You must complete both sections to generate your Readiness Score.</p>
+    
+    <div style="display: flex; gap: 2rem; justify-content: center; max-width: 600px; margin: 0 auto;">
+        <div style="flex: 1; padding: 2rem; border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius); background: rgba(0,0,0,0.2);">
+            <h3 style="color: var(--accent);">Aptitude Assessment</h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;">15 Questions (Quant, Logical, Verbal)</p>
+            {% if taken_aptitude %}
+                <button class="btn" style="background: var(--success); cursor: default;" disabled>Completed ✓</button>
+            {% else %}
+                <button class="btn btn-primary" onclick="startTest('aptitude')">Start Aptitude</button>
+            {% endif %}
+        </div>
+        
+        <div style="flex: 1; padding: 2rem; border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius); background: rgba(0,0,0,0.2);">
+            <h3 style="color: var(--accent);">Technical Assessment</h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;">20 Questions (DBMS, OS, CN, OOPs, Coding)</p>
+            {% if taken_technical %}
+                <button class="btn" style="background: var(--success); cursor: default;" disabled>Completed ✓</button>
+            {% else %}
+                <button class="btn btn-primary" onclick="startTest('technical')">Start Technical</button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div id="test-container" class="glass-card" style="display: none;">
+    <h2 id="test-title">Loading Test...</h2>
+    <p id="test-progress" style="color: var(--text-secondary);"></p>
+    
+    <div id="questions-wrapper" style="margin-top: 2rem;">
+        <!-- Questions will be dynamically loaded here by JS -->
+    </div>
+    
+    <button id="submit-btn" class="btn btn-primary" style="width: 100%; margin-top: 2rem; display: none;" onclick="submitTest()">Submit Assessment</button>
+</div>
+
+<!-- CSRF Token -->
+<form style="display:none">{% csrf_token %}</form>
+
+<script>
+    const sessionId = "{{ session_id }}";
+    let currentTestType = "";
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/assessment.js' %}"></script>
+{% endblock %}
